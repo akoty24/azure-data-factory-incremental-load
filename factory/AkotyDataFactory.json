@@ -1,0 +1,16 @@
+{
+	"name": "AkotyDataFactory",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "1ed04938-dab6-4bfe-98f2-7ba04e2a5c29",
+		"tenantId": "6289e202-c6b5-4bc0-9c41-72d0c5d80ed1"
+	}
+}
