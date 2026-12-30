@@ -1,0 +1,107 @@
+{
+	"name": "API_Ingestion",
+	"properties": {
+		"activities": [
+			{
+				"name": "ForEach_GitHubFiles",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "WebAPICall",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('WebAPICall').output.entries",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "CopyAPIData",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET"
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_API_Source",
+									"type": "DatasetReference",
+									"parameters": {
+										"relativeUrl": {
+											"value": "@replace(\n    item().download_url,\n    'https://raw.githubusercontent.com/',\n    ''\n)",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_api_sink",
+									"type": "DatasetReference",
+									"parameters": {
+										"folderPath": {
+											"value": "@concat('bronze/', 'github')",
+											"type": "Expression"
+										},
+										"fileName": "@item().name"
+									}
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"name": "WebAPICall",
+				"type": "WebActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"headers": {
+						"accept": "application/vnd.github.object+json"
+					},
+					"url": "https://api.github.com/repos/akoty24/azure-data-factory-incremental-load/contents/files?ref=main"
+				}
+			}
+		],
+		"annotations": []
+	}
+}
