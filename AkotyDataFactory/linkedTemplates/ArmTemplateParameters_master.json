@@ -23,6 +23,9 @@
 		"ls_datalake_properties_typeProperties_url": {
 			"value": "https://akotystorage.dfs.core.windows.net/"
 		},
+		"ls_github_properties_typeProperties_url": {
+			"value": "https://raw.githubusercontent.com/"
+		},
 		"containerUri": {
 			"value": ""
 		},
